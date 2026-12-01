@@ -160,6 +160,33 @@ details p { padding: 0 1.2rem 1.2rem; color: var(--ink-soft); }
 .finale .sign { font-family: var(--hand); font-size: 1.6rem; }
 .press { color: var(--ink-soft); font-size: .9rem; }
 
+.coupons { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+.coupon {
+  position: relative; background: var(--paper); border: 2px dashed var(--rose); border-radius: 14px; padding: 1.1rem 1.2rem;
+  display: grid; gap: .5rem; align-content: space-between; min-height: 9rem; min-width: 0; overflow: hidden;
+}
+.coupon b { font-family: var(--display); font-style: italic; font-size: 1.45rem; font-weight: 600; line-height: 1.1; }
+.coupon span { color: var(--ink-soft); font-size: .92rem; }
+.coupon .btn { padding: .55rem 1rem; font-size: .9rem; justify-self: start; }
+.coupon.used { opacity: .6; }
+.coupon.used .btn { display: none; }
+.coupon.used::after {
+  content: "ВИКОРИСТАНО"; position: absolute; right: .6rem; bottom: .9rem; rotate: -12deg;
+  border: 3px solid var(--rose-deep); color: var(--rose-deep); border-radius: 8px; padding: .15rem .6rem; font-weight: 800; letter-spacing: .08em;
+  animation: stamp .35s cubic-bezier(.3,1.6,.5,1);
+}
+@keyframes stamp { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.cert {
+  background: var(--paper); border: 3px double var(--rose); outline: 1px solid var(--line); outline-offset: 6px; border-radius: 6px;
+  padding: clamp(1.4rem, 5vw, 2.6rem); display: grid; gap: 1rem; text-align: center; margin: 6px;
+}
+.cert h2 { font-size: clamp(2.4rem, 8vw, 3.4rem); }
+.cert .hand { font-size: 1.8rem; color: var(--rose-deep); }
+.cert-foot { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; color: var(--ink-soft); font-size: .92rem; }
+.stamp-seal {
+  border: 3px solid var(--rose-deep); color: var(--rose-deep); border-radius: 50%; width: 5.6rem; height: 5.6rem; display: grid; place-items: center;
+  rotate: -10deg; font-weight: 800; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase;
+}
 #hearts { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 
 .reveal { transition: opacity .8s, transform .8s; }
@@ -282,6 +309,13 @@ details p { padding: 0 1.2rem 1.2rem; color: var(--ink-soft); }
   </section>
 
   <section class="reveal">
+    <p class="eyebrow">Книжечка купонів</p>
+    <h2>Це все твоє, просто попроси</h2>
+    <p style="color:var(--ink-soft)">Натисни «Використати», і купон погасне. Він збережеться на цьому пристрої.</p>
+    <div class="coupons" id="coupons"></div>
+  </section>
+
+  <section class="reveal">
     <p class="eyebrow">Для поганих днів</p>
     <h2>Якщо сьогодні важко</h2>
     <div class="bad-days">
@@ -302,6 +336,19 @@ details p { padding: 0 1.2rem 1.2rem; color: var(--ink-soft); }
         <p>Ні. Я так кажу, бо так думаю. Я вибрав тебе не попри щось. Я вибрав тебе з усім, що в тобі є, і вибираю знову щодня.</p>
       </details>
     </div>
+  </section>
+
+  <section class="reveal">
+    <article class="cert">
+      <p class="eyebrow">Офіційний документ</p>
+      <h2>Сертифікат</h2>
+      <p>Цим засвідчується, що <b class="hand">Мишка</b> є найгарнішою, найдобрішою і найулюбленішою людиною в житті Андрія.</p>
+      <p>Усмішка, волосся і фігура відповідають усім вимогам. Скарги не приймаються. Дійсний безстроково.</p>
+      <div class="cert-foot">
+        <span>Видано: <b id="certDate"></b></span>
+        <span class="stamp-seal">Затверджено</span>
+      </div>
+    </article>
   </section>
 
   <section class="reveal finale">
@@ -455,6 +502,36 @@ details p { padding: 0 1.2rem 1.2rem; color: var(--ink-soft); }
   }
   document.getElementById('jarBtn').addEventListener('click', pull);
   stage.addEventListener('click', pull);
+
+  // Coupons
+  const couponData = [
+    ['Обійми без ліміту', 'Дійсний у будь-який момент, навіть о третій ночі.'],
+    ['Вечір кіно на твій вибір', 'Без жодних коментарів щодо вибору фільму.'],
+    ['Масаж плечей', 'Тривалість: поки не скажеш «досить».'],
+    ['Сніданок у ліжко', 'Каву зроблю так, як ти любиш.'],
+    ['Прогулянка куди захочеш', 'І я не буду питати «скоро додому?».'],
+    ['Бажання без пояснень', 'Одне будь-яке. Я виконаю.']
+  ];
+  const wrap = document.getElementById('coupons');
+  let usedSet = [];
+  try { usedSet = JSON.parse(localStorage.getItem('coupons') || '[]'); } catch (e) {}
+  couponData.forEach(([t, d], i) => {
+    const el = document.createElement('div');
+    el.className = 'coupon' + (usedSet.includes(i) ? ' used' : '');
+    el.innerHTML = '<b></b><span></span><button class="btn">Використати</button>';
+    el.querySelector('b').textContent = t;
+    el.querySelector('span').textContent = d;
+    el.querySelector('button').addEventListener('click', e => {
+      e.stopPropagation();
+      el.classList.add('used');
+      usedSet.push(i);
+      try { localStorage.setItem('coupons', JSON.stringify(usedSet)); } catch (err) {}
+      const r = el.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, 26);
+    });
+    wrap.appendChild(el);
+  });
+  document.getElementById('certDate').textContent = new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
 
   // Click anywhere
   document.addEventListener('click', e => {
