@@ -1,0 +1,397 @@
+<title>Для Мишки</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@0,500;1,500;1,600&family=Marck+Script&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Layout: a single love-letter column; an envelope opens it, then three "mirror" cards, a jar of notes, and a signed letter. Deliberately one warm look in every theme. */
+:root {
+  --bg: #fbecef;
+  --paper: #fffafb;
+  --ink: #3a1d2a;
+  --ink-soft: #7a5463;
+  --rose: #d9536f;
+  --rose-deep: #b23c58;
+  --peach: #f7c3a8;
+  --lilac: #d9cbef;
+  --line: #efd2da;
+  --display: "Cormorant Infant", "Cormorant", Georgia, serif;
+  --hand: "Marck Script", "Segoe Script", cursive;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  background-image:
+    radial-gradient(60rem 30rem at 10% -10%, rgba(247,195,168,.55), transparent 60%),
+    radial-gradient(50rem 30rem at 110% 10%, rgba(217,203,239,.6), transparent 60%);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1.05rem;
+  line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+  overflow-x: hidden;
+}
+.wrap { max-width: 44rem; margin: 0 auto; display: grid; gap: 5rem; }
+h1, h2 { font-family: var(--display); font-weight: 500; text-wrap: balance; line-height: 1.1; margin: 0; }
+h2 { font-size: clamp(2rem, 6vw, 2.8rem); font-style: italic; }
+p { margin: 0; }
+.eyebrow { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--rose-deep); font-weight: 700; }
+.hand { font-family: var(--hand); }
+section { display: grid; gap: 1.4rem; }
+
+/* Hero / envelope */
+.hero { padding-top: 3.5rem; display: grid; gap: 1.8rem; justify-items: center; text-align: center; }
+.hero h1 { font-size: clamp(2.8rem, 11vw, 5rem); font-style: italic; }
+.hero h1 span { color: var(--rose); }
+.hero .sub { color: var(--ink-soft); max-width: 30rem; }
+.envelope {
+  position: relative; width: min(20rem, 100%); aspect-ratio: 3 / 2; max-width: 100%;
+  border: 0; padding: 0; background: none; cursor: pointer; perspective: 800px;
+}
+.envelope:focus-visible { outline: 3px solid var(--rose); outline-offset: 6px; border-radius: 10px; }
+.env-body {
+  position: absolute; inset: 0; border-radius: 10px; background: var(--peach);
+  box-shadow: 0 18px 40px -18px rgba(178,60,88,.45); overflow: hidden;
+}
+.env-body::before, .env-body::after {
+  content: ""; position: absolute; bottom: 0; width: 60%; height: 100%; background: #f3b495;
+}
+.env-body::before { left: 0; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.env-body::after { right: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.env-flap {
+  position: absolute; inset: 0 0 35% 0; background: #eea688; clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top; transition: transform .7s cubic-bezier(.5,.1,.2,1); z-index: 3; border-radius: 10px 10px 0 0;
+}
+.seal {
+  position: absolute; left: 50%; top: 52%; translate: -50% -50%; width: 3.2rem; height: 3.2rem; z-index: 4;
+  background: var(--rose); border-radius: 50%; display: grid; place-items: center; color: var(--paper);
+  font-family: var(--hand); font-size: 1.7rem; box-shadow: inset 0 -3px 0 rgba(0,0,0,.15);
+  transition: opacity .3s;
+}
+.note-peek {
+  position: absolute; left: 8%; right: 8%; top: 12%; bottom: 8%; background: var(--paper); border-radius: 6px; z-index: 2;
+  display: grid; place-items: center; font-family: var(--hand); font-size: 1.5rem; color: var(--rose-deep);
+  transition: transform .7s .25s cubic-bezier(.3,1.4,.5,1), opacity .3s;
+  opacity: 0;
+}
+.envelope.open .env-flap { transform: rotateX(180deg); z-index: 1; }
+.envelope.open .seal { opacity: 0; }
+.envelope.open .note-peek { transform: translateY(-38%); z-index: 2; opacity: 1; }
+.hint { font-size: .9rem; color: var(--ink-soft); }
+
+/* Letter */
+.letter {
+  background: var(--paper); border-radius: 4px; padding: clamp(1.5rem, 5vw, 3rem);
+  box-shadow: 0 30px 60px -40px rgba(58,29,42,.45);
+  background-image: repeating-linear-gradient(transparent 0 2.15rem, var(--line) 2.15rem calc(2.15rem + 1px));
+  display: grid; gap: 1.1rem; font-size: 1.12rem;
+}
+.letter .hand { font-size: 1.9rem; color: var(--rose-deep); line-height: 1.2; }
+
+/* Mirror cards */
+.mirror { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 640px) { .mirror { grid-template-columns: 1fr; } }
+.card { perspective: 1000px; border: 0; padding: 0; background: none; cursor: pointer; font: inherit; color: inherit; text-align: left; min-height: 19rem; }
+.card:focus-visible { outline: 3px solid var(--rose); outline-offset: 4px; border-radius: 18px; }
+.card-inner { position: relative; height: 100%; min-height: 19rem; transition: transform .8s cubic-bezier(.4,.2,.2,1); transform-style: preserve-3d; }
+.card.flipped .card-inner { transform: rotateY(180deg); }
+.face {
+  position: absolute; inset: 0; border-radius: 18px; padding: 1.4rem; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column; gap: .7rem;
+}
+.front { background: var(--lilac); justify-content: space-between; }
+.card:nth-child(2) .front { background: var(--peach); }
+.card:nth-child(3) .front { background: #f5c9d3; }
+.front .what { font-size: .95rem; color: var(--ink-soft); }
+.front .big { font-family: var(--display); font-style: italic; font-size: 2.3rem; line-height: 1; }
+.front .tap { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--rose-deep); }
+.back { background: var(--paper); transform: rotateY(180deg); border: 1px solid var(--line); font-size: .98rem; overflow-y: auto; }
+.back b { font-family: var(--display); font-style: italic; font-size: 1.5rem; font-weight: 600; color: var(--rose-deep); }
+
+/* Jar */
+.jar-box { display: grid; gap: 1.2rem; justify-items: center; text-align: center; }
+.jar-note {
+  background: var(--paper); border-radius: 14px; padding: 1.6rem 1.4rem; width: 100%; min-height: 8rem;
+  display: grid; place-items: center; font-family: var(--hand); font-size: clamp(1.5rem, 5vw, 1.9rem); line-height: 1.3;
+  color: var(--ink); box-shadow: 0 20px 40px -30px rgba(58,29,42,.5); rotate: -1deg; transition: transform .35s, opacity .35s;
+}
+.jar-note.swap { transform: translateY(8px) scale(.97); opacity: 0; }
+.btn {
+  font: 700 1rem var(--body); border: 0; border-radius: 999px; padding: .9rem 1.6rem; cursor: pointer;
+  background: var(--rose); color: var(--paper); box-shadow: 0 10px 24px -12px var(--rose-deep); transition: transform .15s, background .2s;
+}
+.btn:hover { background: var(--rose-deep); }
+.btn:active { transform: scale(.96); }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.counter { font-size: .85rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* Bad days */
+.bad-days { display: grid; gap: .8rem; }
+details { background: var(--paper); border-radius: 14px; border: 1px solid var(--line); }
+summary { cursor: pointer; padding: 1rem 1.2rem; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--rose); font-size: 1.3rem; line-height: 1; }
+details[open] summary::after { content: "−"; }
+summary:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; border-radius: 14px; }
+details p { padding: 0 1.2rem 1.2rem; color: var(--ink-soft); }
+
+/* Finale */
+.finale { text-align: center; justify-items: center; }
+.finale .hand { font-size: clamp(2.2rem, 8vw, 3.2rem); color: var(--rose-deep); line-height: 1.15; }
+.finale .sign { font-family: var(--hand); font-size: 1.6rem; }
+.press { color: var(--ink-soft); font-size: .9rem; }
+
+#hearts { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+.reveal { transition: opacity .8s, transform .8s; }
+.locked .reveal { display: none; }
+.page-in .reveal { animation: rise .9s both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+
+<canvas id="hearts" aria-hidden="true"></canvas>
+
+<main class="wrap locked" id="page">
+  <header class="hero">
+    <p class="eyebrow">Лист, який можна відкривати скільки завгодно разів</p>
+    <h1>Мишко, <span>подивись</span> на себе моїми очима</h1>
+    <p class="sub">Я знаю, що іноді ти дивишся в дзеркало і бачиш там не те, що бачу я. Тому я зробив тобі це місце. Натисни на конверт.</p>
+    <button class="envelope" id="envelope" aria-label="Відкрити конверт">
+      <span class="env-body"></span>
+      <span class="note-peek">ти прекрасна</span>
+      <span class="env-flap"></span>
+      <span class="seal">М</span>
+    </button>
+    <p class="hint" id="hint">Натисни, щоб відкрити</p>
+  </header>
+
+  <section class="reveal" id="letter-section">
+    <article class="letter">
+      <p class="hand">Моя Мишко,</p>
+      <p>Ти часто кажеш мені, що з тобою щось «не так». Що зуби не такі, волосся не таке, фігура не така. Я слухаю і щоразу не розумію, про кого ти говориш. Бо людина, яку я бачу щодня, мені дуже подобається. Вся, повністю, з усіма деталями.</p>
+      <p>Дзеркало показує тобі окремі частини. Я бачу тебе цілу: як ти смієшся, як рухаєшся, як дивишся, коли тобі цікаво. І саме це я люблю.</p>
+      <p>Тут кілька речей, які я хочу, щоб ти пам'ятала. Особливо в ті дні, коли сама собі не подобаєшся.</p>
+    </article>
+  </section>
+
+  <section class="reveal">
+    <p class="eyebrow">Дзеркало, яке не бреше</p>
+    <h2>Три речі, про які ти переживаєш</h2>
+    <p style="color:var(--ink-soft)">Натисни на кожну картку і переверни її. На звороті написано, що бачу я.</p>
+    <div class="mirror">
+      <button class="card" aria-label="Перевернути картку про усмішку">
+        <span class="card-inner">
+          <span class="face front">
+            <span class="what">Ти думаєш:<br>«в мене некрасиві зуби»</span>
+            <span class="big">Твоя усмішка</span>
+            <span class="tap">Переверни</span>
+          </span>
+          <span class="face back">
+            <b>А я бачу</b>
+            <span>Усмішку, від якої мені одразу стає тепло. Я ніколи не дивлюсь на твої зуби. Я дивлюсь на те, як у тебе світяться очі, коли ти смієшся.</span>
+            <span>Будь ласка, не ховай її і не прикривай рот рукою. Це моя улюблена річ у світі, і я хочу бачити її якомога частіше.</span>
+          </span>
+        </span>
+      </button>
+      <button class="card" aria-label="Перевернути картку про волосся">
+        <span class="card-inner">
+          <span class="face front">
+            <span class="what">Ти думаєш:<br>«з моїм волоссям щось не так»</span>
+            <span class="big">Твоє волосся</span>
+            <span class="tap">Переверни</span>
+          </span>
+          <span class="face back">
+            <b>А я бачу</b>
+            <span>Волосся, яке я люблю торкатися. Люблю, як ти його поправляєш, як воно пахне, коли ти поруч, як воно розкидане зранку.</span>
+            <span>Розпущене, зібране, «невдале», після сну. Мені подобається кожен варіант, бо це твоє волосся.</span>
+          </span>
+        </span>
+      </button>
+      <button class="card" aria-label="Перевернути картку про фігуру">
+        <span class="card-inner">
+          <span class="face front">
+            <span class="what">Ти думаєш:<br>«в мене погана фігура»</span>
+            <span class="big">Ти вся</span>
+            <span class="tap">Переверни</span>
+          </span>
+          <span class="face back">
+            <b>А я бачу</b>
+            <span>Тіло, яке я обіймаю, і мені в цих обіймах найспокійніше. Тіло, яке носить тебе по світу, сміється, танцює, гріє мене взимку.</span>
+            <span>Воно не має бути як з картинки. Воно має бути твоїм. А твоє мені подобається.</span>
+          </span>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <p class="eyebrow">Баночка з записками</p>
+    <h2>Візьми одну, коли сумно</h2>
+    <div class="jar-box">
+      <div class="jar-note" id="jarNote" aria-live="polite">Тут лежать записки, які я написав для тебе. Натисни кнопку нижче.</div>
+      <button class="btn" id="jarBtn">Дістати записку</button>
+      <p class="counter" id="counter">У баночці 24 записки</p>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <p class="eyebrow">Для поганих днів</p>
+    <h2>Якщо сьогодні важко</h2>
+    <div class="bad-days">
+      <details>
+        <summary>Коли не подобаєшся собі на фото</summary>
+        <p>Камера сплющує обличчя, ловить невдалу мить і світло. Вона бачить одну частку секунди. Я бачу тебе живу, в русі, і в житті ти набагато гарніша за будь-яке фото.</p>
+      </details>
+      <details>
+        <summary>Коли порівнюєш себе з іншими</summary>
+        <p>Ті дівчата з екрану пройшли через світло, ракурс, фільтри і двадцять дублів. Ти порівнюєш свій звичайний ранок з чужою найкращою секундою. Це нечесне змагання, і тобі не треба в ньому брати участь.</p>
+      </details>
+      <details>
+        <summary>Коли хочеться сховатися</summary>
+        <p>Можеш сховатися в мене. Я поруч, я нікуди не дінусь. І мені не треба, щоб ти була «кращою версією себе». Мені потрібна ти.</p>
+      </details>
+      <details>
+        <summary>Коли здається, що я так кажу, бо «так треба»</summary>
+        <p>Ні. Я так кажу, бо так думаю. Я вибрав тебе не попри щось. Я вибрав тебе з усім, що в тобі є, і вибираю знову щодня.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="reveal finale">
+    <p class="hand">Ти гарна. Не «для когось», не «в певному світлі». Просто гарна.</p>
+    <p class="sign">Твій, який дуже тебе любить</p>
+    <p class="press">Натисни будь-де на сторінці</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const page = document.getElementById('page');
+  const env = document.getElementById('envelope');
+  const hint = document.getElementById('hint');
+
+  // Hearts
+  const cv = document.getElementById('hearts');
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, parts = [], running = false;
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  size(); addEventListener('resize', size);
+  const colors = ['#d9536f', '#f08aa0', '#f7c3a8', '#b23c58', '#c9a8ec'];
+  function heart(x, y, s, rot, c, a) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.globalAlpha = a; ctx.fillStyle = c;
+    ctx.beginPath(); ctx.moveTo(0, 3);
+    ctx.bezierCurveTo(0, 0, -5, -1, -5, 2.5); ctx.bezierCurveTo(-5, 6, 0, 8, 0, 10);
+    ctx.bezierCurveTo(0, 8, 5, 6, 5, 2.5); ctx.bezierCurveTo(5, -1, 0, 0, 0, 3);
+    ctx.fill(); ctx.restore();
+  }
+  function burst(x, y, n) {
+    if (reduce) return;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 5;
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3, s: 1 + Math.random() * 1.8,
+        r: Math.random() - .5, vr: (Math.random() - .5) * .1, c: colors[i % colors.length], life: 1 });
+    }
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    parts = parts.filter(p => p.life > 0);
+    for (const p of parts) {
+      p.vy += .12; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life -= .012;
+      heart(p.x, p.y, p.s, p.r, p.c, Math.max(p.life, 0));
+    }
+    if (parts.length) requestAnimationFrame(tick); else { running = false; ctx.clearRect(0, 0, W, H); }
+  }
+
+  // Envelope
+  env.addEventListener('click', e => {
+    e.stopPropagation();
+    const opened = env.classList.toggle('open');
+    const r = env.getBoundingClientRect();
+    if (opened) {
+      page.classList.remove('locked'); page.classList.add('page-in');
+      burst(r.left + r.width / 2, r.top + r.height / 3, 60);
+      hint.textContent = 'Тепер гортай вниз';
+      setTimeout(() => document.getElementById('letter-section').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 900);
+    } else {
+      hint.textContent = 'Натисни, щоб відкрити';
+    }
+  });
+
+  // Cards
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('click', e => {
+    e.stopPropagation();
+    c.classList.toggle('flipped');
+    if (c.classList.contains('flipped')) burst(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 24);
+  }));
+
+  // Jar
+  const notes = [
+    'Мені подобається, як ти смієшся. Особливо коли не можеш зупинитися.',
+    'Ти гарна навіть тоді, коли тобі здається, що ні. Особливо тоді.',
+    'Найкраща частина мого дня та, де є ти.',
+    'Ти пахнеш домом.',
+    'Коли ти заходиш в кімнату, мені стає світліше.',
+    'Мені пощастило. Я це знаю щодня.',
+    'Твої очі, коли ти про щось захоплено розповідаєш, це окремий вид краси.',
+    'Ти не мусиш бути ідеальною. Ти вже моя улюблена.',
+    'Я люблю тебе в піжамі, без макіяжу і з гулькою на голові.',
+    'Твоя усмішка робить мене щасливим. Посміхайся частіше, будь ласка.',
+    'Твої обійми лікують краще за будь-які ліки.',
+    'Ти добра. Це найгарніше, що може бути в людині.',
+    'Будь до себе такою ж ніжною, якою ти є до інших.',
+    'Якби ти могла побачити себе моїми очима, ти б не сумнівалася ні секунди.',
+    'Мені подобається тримати тебе за руку.',
+    'Ти смішна, розумна і дуже гарна. Все одразу.',
+    'Твій голос мені ніколи не набридає.',
+    'Я пишаюся тобою. Навіть за дрібниці.',
+    'Ти красива зранку, ввечері, сонна, сердита і втомлена.',
+    'Мені нічого в тобі не хочеться змінити.',
+    'З тобою навіть звичайний вечір стає хорошим.',
+    'Ти заслуговуєш любити себе так само, як я люблю тебе.',
+    'Коли сумно, згадай: хтось прямо зараз про тебе думає. Це я.',
+    'Ти моя найулюбленіша людинка на світі. І так буде й далі.'
+  ];
+  let bag = [];
+  const note = document.getElementById('jarNote');
+  const counter = document.getElementById('counter');
+  let left = notes.length;
+  document.getElementById('jarBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    if (!bag.length) { bag = notes.map((_, i) => i).sort(() => Math.random() - .5); left = notes.length; }
+    const idx = bag.pop(); left--;
+    note.classList.add('swap');
+    setTimeout(() => {
+      note.textContent = notes[idx];
+      note.style.rotate = (Math.random() * 4 - 2).toFixed(1) + 'deg';
+      note.classList.remove('swap');
+    }, reduce ? 0 : 300);
+    counter.textContent = left ? 'Залишилось записок: ' + left : 'Це була остання. Натисни ще раз, і я покладу їх усі назад.';
+    const r = e.currentTarget.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top, 18);
+  });
+
+  // Click anywhere
+  document.addEventListener('click', e => {
+    if (e.target.closest('summary')) return;
+    burst(e.clientX, e.clientY, 14);
+  });
+})();
+</script>
